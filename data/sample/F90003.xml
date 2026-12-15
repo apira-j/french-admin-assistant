@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made-up sample for testing. Not official information. -->
+<Publication ID="F90003" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <dc:title>Carte Vitale (exemple)</dc:title>
+  <Texte>
+    <Paragraphe>La carte Vitale atteste de l'affiliation à l'assurance maladie.</Paragraphe>
+    <Paragraphe>Elle facilite le remboursement des soins.</Paragraphe>
+  </Texte>
+</Publication>

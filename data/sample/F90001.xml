@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made-up sample for testing. Not official information. -->
+<Publication ID="F90001" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <dc:title>Aide au logement pour étudiant (exemple)</dc:title>
+  <Texte>
+    <Paragraphe>L'étudiant locataire peut demander une aide au logement.</Paragraphe>
+    <Paragraphe>La demande se fait en ligne auprès de la caisse concernée.</Paragraphe>
+  </Texte>
+</Publication>

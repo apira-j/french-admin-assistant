@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.env
+data/raw/
+data/chunks.jsonl
+data/vectors.npz
+data/partial-*
+eval/answers_to_check.csv
+eval/questions_draft.jsonl

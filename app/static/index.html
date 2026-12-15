@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>French Admin Assistant</title>
+<style>
+  :root { color-scheme: light; --ink: #17233b; --soft: #5a6579; --line: #cfd6e1; --blue: #1f4fbf; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f5f7fa; color: var(--ink); font: 17px/1.6 system-ui, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 56px 20px; }
+  h1 { font-size: 32px; line-height: 1.2; margin: 0 0 8px; }
+  p { margin: 0 0 16px; }
+  .soft { color: var(--soft); font-size: 15px; }
+  label { display: block; font-weight: 600; margin: 32px 0 8px; }
+  textarea { width: 100%; min-height: 96px; padding: 12px; font: inherit; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: inherit; resize: vertical; }
+  button { font: inherit; cursor: pointer; border-radius: 8px; }
+  #send { margin-top: 12px; padding: 10px 24px; border: 0; background: var(--blue); color: #fff; font-weight: 600; }
+  #send:disabled { opacity: .6; cursor: wait; }
+  :focus-visible { outline: 3px solid #8fb0ff; outline-offset: 2px; }
+  #result { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
+  #answer { white-space: pre-wrap; overflow-wrap: anywhere; }
+  h2 { font-size: 17px; margin: 24px 0 8px; }
+  ul { margin: 0 0 16px; padding-left: 20px; }
+  a { color: var(--blue); }
+  footer { margin-top: 48px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>French Admin Assistant</h1>
+  <p>Ask in English. Get an answer with links to the official French pages.</p>
+  <form id="form">
+    <label for="question">Your question</label>
+    <textarea id="question" required minlength="3" maxlength="500" placeholder="How do I renew my student residence permit?"></textarea>
+    <button id="send">Ask</button>
+  </form>
+  <section id="result" aria-live="polite" hidden>
+    <p id="answer"></p>
+    <div id="sourcesBox"><h2>Official pages</h2><ul id="sources"></ul></div>
+    <p id="details" class="soft"></p>
+  </section>
+  <footer class="soft">
+    <p>Student project, not an official service or legal advice. Answers can be wrong, so check the linked page. Don't enter personal details: your question is sent to Mistral AI.</p>
+    <p>Data: Service-Public.gouv.fr / DILA, Licence Ouverte 2.0.</p>
+  </footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+$("form").addEventListener("submit", async event => {
+  event.preventDefault();
+  $("send").disabled = true;
+  $("send").textContent = "Searching…";
+  $("result").hidden = true;
+  let reply;
+  try {
+    const response = await fetch("ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: $("question").value.trim() })
+    });
+    reply = await response.json();
+    if (!response.ok) {
+      const message = typeof reply.detail === "string" ? reply.detail : "Please write a longer question.";
+      reply = { answer: message, sources: [] };
+    }
+  } catch {
+    reply = { answer: "Could not reach the assistant. Please try again.", sources: [] };
+  }
+  $("answer").textContent = reply.answer;
+  $("sources").replaceChildren(...reply.sources.map(source => {
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = source.url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = `${source.title} [${source.id}]`;
+    item.append(link);
+    return item;
+  }));
+  $("sourcesBox").hidden = !reply.sources.length;
+  $("details").textContent = reply.french_query ? `Searched for: ${reply.french_query} (${reply.seconds} s)` : "";
+  $("result").hidden = false;
+  $("send").disabled = false;
+  $("send").textContent = "Ask";
+});
+</script>
+</body>
+</html>

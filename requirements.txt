@@ -1,0 +1,4 @@
+fastapi
+uvicorn
+mistralai>=3,<4
+numpy

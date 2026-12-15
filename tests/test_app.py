@@ -1,0 +1,163 @@
+import zipfile
+
+import numpy as np
+import pytest
+from fastapi.testclient import TestClient
+
+from app.api import Limiter, app, get_assistant
+from app.assistant import NO_ANSWER, Assistant
+from app.embeddings import build_vectors, load_vectors, normalize
+from app.ingest import build_chunks, split_words
+from app.search import BM25Search, EmbeddingSearch, HybridSearch, RerankSearch, tokenize
+from eval.make_questions import pick_pages
+from eval.run_answers import run, summarize
+from eval.run_eval import score
+
+
+@pytest.fixture
+def searcher():
+    return BM25Search(build_chunks("data/sample"))
+
+
+def fake_llm(final_answer):
+    """Pretend to be Mistral: first call translates, second call answers."""
+    replies = iter(["aide au logement étudiant", final_answer])
+    return lambda system, user: next(replies)
+
+
+def test_ingest_reads_every_sample_page():
+    chunks = build_chunks("data/sample")
+    assert len({c["page_id"] for c in chunks}) == 5
+    assert chunks[0]["url"].endswith("/F90001")
+
+
+def test_ingest_reads_zip_and_skips_broken_files(tmp_path):
+    path = tmp_path / "feed.zip"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.write("data/sample/F90001.xml", "F90001.xml")
+        archive.writestr("broken.xml", "<Publication")
+    assert len(build_chunks(path)) == 1
+
+
+def test_split_words_keeps_all_words():
+    assert split_words("a b c d e", 2) == ["a b", "c d", "e"]
+
+
+def test_tokenize_removes_accents():
+    assert tokenize("Étudiant étranger") == ["etudiant", "etranger"]
+
+
+def test_search_finds_the_right_page(searcher):
+    assert searcher.search("titre de séjour")[0]["page_id"] == "F90002"
+
+
+def test_search_with_unknown_words_returns_nothing(searcher):
+    assert searcher.search("xylophone") == []
+
+
+def test_answer_with_valid_citation(searcher):
+    reply = Assistant(searcher, fake_llm("You can apply online [F90001].")).answer("Housing aid?")
+    assert [s["id"] for s in reply["sources"]] == ["F90001"]
+
+
+@pytest.mark.parametrize("bad", ["NO_ANSWER", "Yes, you can.", "You can [F11111].", "[F90001] [F11111]"])
+def test_untrusted_answers_are_refused(searcher, bad):
+    reply = Assistant(searcher, fake_llm(bad)).answer("Housing aid?")
+    assert reply["answer"] == NO_ANSWER and reply["sources"] == []
+
+
+def test_score():
+    result = score([["A", "B"], ["C"]], [["B"], ["D"]])
+    assert result == {"questions": 2, "hit@5": 0.5, "mrr@5": 0.25}
+
+
+def test_api(searcher):
+    app.dependency_overrides[get_assistant] = lambda: Assistant(searcher, fake_llm("Yes [F90001]."))
+    try:
+        client = TestClient(app)
+        assert client.get("/health").json() == {"status": "ok"}
+        assert client.post("/ask", json={"question": "Housing aid?"}).json()["sources"]
+        assert client.post("/ask", json={"question": ""}).status_code == 422
+    finally:
+        app.dependency_overrides.clear()
+
+
+def fake_embed(texts):
+    """Pretend vectors: count a few words."""
+    words = ["logement", "sejour", "vitale", "permis", "stage"]
+    return [[tokenize(t).count(w) + 0.01 for w in words] for t in texts]
+
+
+def test_vectors_have_length_one():
+    assert np.allclose(np.linalg.norm(normalize([[3, 4], [0, 2]]), axis=1), 1)
+
+
+def test_vectors_are_saved_and_continue_after_a_stop(tmp_path, searcher, monkeypatch):
+    monkeypatch.setattr("app.embeddings.BATCH_SIZE", 2)
+    path, calls = tmp_path / "v.npz", []
+
+    def stops_halfway(texts):
+        calls.append(len(texts))
+        if len(calls) == 2:
+            raise ConnectionError
+        return fake_embed(texts)
+
+    with pytest.raises(ConnectionError):
+        build_vectors(searcher.chunks, stops_halfway, path, save_every=1)
+    build_vectors(searcher.chunks, stops_halfway, path, save_every=1)
+    assert calls == [2, 2, 2, 1]  # the first batch was not paid for twice
+    assert load_vectors(searcher.chunks, path).shape == (5, 5)
+    with pytest.raises(RuntimeError):
+        load_vectors(searcher.chunks[:3], path)
+
+
+def make_hybrid(searcher):
+    vectors = normalize(fake_embed([c["title"] + " " + c["text"] for c in searcher.chunks]))
+    meaning = EmbeddingSearch(searcher.chunks, vectors, fake_embed)
+    return HybridSearch([searcher, meaning])
+
+
+def test_hybrid_search(searcher):
+    results = make_hybrid(searcher).search("permis de conduire", 3)
+    assert results[0]["page_id"] == "F90004" and len(results) == 3
+
+
+def test_rerank_uses_the_order_and_keeps_forgotten_results(searcher):
+    hybrid = make_hybrid(searcher)
+    before = [c["page_id"] for c in hybrid.search("stage", 5)]
+    after = [c["page_id"] for c in RerankSearch(hybrid, lambda s, u: "3, 99, 1").search("stage", 5)]
+    assert after == [before[2], before[0], before[1], before[3], before[4]]
+
+
+def test_limiter():
+    limiter = Limiter(per_minute=2, per_day=10)
+    assert [limiter.allow() for _ in range(3)] == [True, True, False]
+
+
+def test_home_page():
+    assert "French Admin Assistant" in TestClient(app).get("/").text
+
+
+def test_api_hides_errors(searcher):
+    def broken(system, user):
+        raise RuntimeError("secret detail")
+
+    app.dependency_overrides[get_assistant] = lambda: Assistant(searcher, broken)
+    try:
+        response = TestClient(app).post("/ask", json={"question": "Housing aid?"})
+        assert response.status_code == 502 and "secret" not in response.text
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_answer_evaluation(searcher):
+    rows = [{"question": "Housing aid?"}]
+    good = run(Assistant(searcher, fake_llm("Yes [F90001].")), rows, True)
+    trick = run(Assistant(searcher, fake_llm("NO_ANSWER")), rows, False)
+    summary = summarize(good + trick)
+    assert summary["answered when it should"] == summary["refused when it should"] == "1/1"
+
+
+def test_pick_pages_returns_each_page_once(searcher):
+    pages = [c["page_id"] for c in pick_pages(searcher.chunks * 2)]
+    assert len(pages) == len(set(pages)) == 5

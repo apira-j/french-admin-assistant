@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made-up sample for testing. Not official information. -->
+<Publication ID="F90005" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <dc:title>Convention de stage (exemple)</dc:title>
+  <Texte>
+    <Paragraphe>Le stage d'un étudiant fait l'objet d'une convention de stage signée par les parties.</Paragraphe>
+    <Paragraphe>La convention précise les missions et les dates.</Paragraphe>
+  </Texte>
+</Publication>

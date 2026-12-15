@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made-up sample for testing. Not official information. -->
+<Publication ID="F90002" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <dc:title>Renouvellement du titre de séjour étudiant (exemple)</dc:title>
+  <Texte>
+    <Paragraphe>L'étudiant étranger demande le renouvellement de son titre de séjour avant la date d'expiration.</Paragraphe>
+    <Paragraphe>La demande est déposée en ligne avec les justificatifs.</Paragraphe>
+  </Texte>
+</Publication>

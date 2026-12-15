@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made-up sample for testing. Not official information. -->
+<Publication ID="F90004" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <dc:title>Échange d'un permis de conduire étranger (exemple)</dc:title>
+  <Texte>
+    <Paragraphe>Le titulaire d'un permis de conduire étranger peut, selon le pays, demander son échange.</Paragraphe>
+    <Paragraphe>La demande se fait en ligne.</Paragraphe>
+  </Texte>
+</Publication>

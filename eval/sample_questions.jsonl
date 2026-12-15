@@ -1,0 +1,5 @@
+{"question": "Can I get help paying my rent as a student?", "french_query": "aide au logement étudiant", "expected": ["F90001"]}
+{"question": "How do I renew my student residence permit?", "french_query": "renouvellement titre de séjour étudiant", "expected": ["F90002"]}
+{"question": "What is the health insurance card for?", "french_query": "carte Vitale assurance maladie", "expected": ["F90003"]}
+{"question": "Can I exchange my foreign driving licence?", "french_query": "échange permis de conduire étranger", "expected": ["F90004"]}
+{"question": "Do I need a signed agreement for an internship?", "french_query": "convention de stage étudiant", "expected": ["F90005"]}
