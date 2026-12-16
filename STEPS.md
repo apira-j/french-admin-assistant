@@ -2,14 +2,28 @@
 
 The code is finished. These steps produce the real results, which only you can do.
 
-Set your key once per terminal, and never push it to GitHub:
+## Choose a model
 
-- Mac or Linux: `export MISTRAL_API_KEY="..."`
-- Windows PowerShell: `$env:MISTRAL_API_KEY="..."`
+**Free, on your computer (default):** install [Ollama](https://ollama.com/download), then run:
+
+```bash
+ollama pull ministral-3:3b
+ollama pull bge-m3
+```
+
+With 16 GB of RAM or more, you can try a larger model: `ollama pull ministral-3:8b`, then set `CHAT_MODEL` to `ministral-3:8b`. Say in the README which model your results used.
+
+**Mistral API (paid):** set `LLM_PROVIDER` to `mistral` and `MISTRAL_API_KEY` to your key. Never push the key to GitHub.
+
+How to set a value, for example `SEARCH_MODE`:
+
+- Windows Command Prompt: `set SEARCH_MODE=hybrid`
+- Windows PowerShell: `$env:SEARCH_MODE="hybrid"`
+- Mac or Linux: `export SEARCH_MODE=hybrid`
 
 ## 1. Check that it runs
 
-Follow "Try it without an API key" in the README, then push to GitHub.
+Follow "Try it without a model" in the README, then push to GitHub.
 
 ## 2. Load the real pages
 
@@ -23,7 +37,7 @@ Open 3 pages on the official site and compare them with `data/chunks.jsonl`. Fil
 
 ## 3. Build the vectors
 
-Check the current price of `mistral-embed` first. As a rough guide, count 300 tokens per chunk.
+With Ollama this is free but can take hours on a laptop. You can stop it and run it again later: it continues from its last save. With the Mistral API, check the price of `mistral-embed` first and count about 300 tokens per chunk.
 
 ```bash
 python -m app.embeddings
@@ -48,19 +62,19 @@ Paste both results into the README. Check at least 30 answers by hand in `eval/a
 
 ## 6. Run the web page with the best mode
 
-```bash
-SEARCH_MODE=hybrid uvicorn app.api:app
-```
-
-On Windows PowerShell, run `$env:SEARCH_MODE="hybrid"` first, then `uvicorn app.api:app`. Open http://localhost:8000.
+Set `SEARCH_MODE` to `hybrid`, run `uvicorn app.api:app`, and open http://localhost:8000.
 
 ## 7. Put it online
+
+Ollama runs on your computer, so an online demo needs the Mistral API or a server with enough memory. A free alternative is a short screen recording in the README.
+
+If you switch to the Mistral API, build the vectors again first.
 
 Use any host that runs Docker. Build the image on the computer that has `data/chunks.jsonl` and `data/vectors.npz`, because GitHub does not store those files:
 
 ```bash
 docker build -t admin-assistant .
-docker run -e MISTRAL_API_KEY -e SEARCH_MODE=hybrid -p 8000:8000 admin-assistant
+docker run -e LLM_PROVIDER=mistral -e MISTRAL_API_KEY -e SEARCH_MODE=hybrid -p 8000:8000 admin-assistant
 ```
 
 Store the key in the host's secret settings, and set a spending limit in your Mistral account. The app also stops at 10 questions a minute and 200 a day. Change this with `MAX_PER_MINUTE` and `MAX_PER_DAY`.

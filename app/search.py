@@ -124,10 +124,10 @@ def create_searcher(mode, chunks):
         return keyword
 
     from app.embeddings import load_vectors
-    from app.llm import ask_mistral, embed
+    from app.llm import ask_llm, embed
 
     meaning = EmbeddingSearch(chunks, load_vectors(chunks), embed)
     if mode == "embeddings":
         return meaning
     hybrid = HybridSearch([keyword, meaning])
-    return hybrid if mode == "hybrid" else RerankSearch(hybrid, ask_mistral)
+    return hybrid if mode == "hybrid" else RerankSearch(hybrid, ask_llm)

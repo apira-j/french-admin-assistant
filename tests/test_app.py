@@ -1,9 +1,13 @@
+import json
+import threading
 import zipfile
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
+from app import llm
 from app.api import Limiter, app, get_assistant
 from app.assistant import NO_ANSWER, Assistant
 from app.embeddings import build_vectors, load_vectors, normalize
@@ -20,7 +24,7 @@ def searcher():
 
 
 def fake_llm(final_answer):
-    """Pretend to be Mistral: first call translates, second call answers."""
+    """Pretend to be the model: first call translates, second call answers."""
     replies = iter(["aide au logement étudiant", final_answer])
     return lambda system, user: next(replies)
 
@@ -161,3 +165,56 @@ def test_answer_evaluation(searcher):
 def test_pick_pages_returns_each_page_once(searcher):
     pages = [c["page_id"] for c in pick_pages(searcher.chunks * 2)]
     assert len(pages) == len(set(pages)) == 5
+
+
+@pytest.fixture
+def fake_ollama(monkeypatch):
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            if body["model"] == "missing":
+                self.send_error(404)
+                return
+            reply = {"message": {"content": "hello"}, "prompt_eval_count": 7, "eval_count": 2}
+            if self.path == "/api/embed":
+                reply = {"embeddings": [[1.0, 2.0] for _ in body["input"]], "prompt_eval_count": 3}
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(json.dumps(reply).encode())
+
+        def log_message(self, *args):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1")
+    monkeypatch.setattr(llm, "PROVIDER", "ollama")
+    monkeypatch.setattr(llm, "OLLAMA_URL", f"http://127.0.0.1:{server.server_port}")
+    yield
+    server.shutdown()
+    server.server_close()
+
+
+def test_ollama_chat_and_embeddings(fake_ollama):
+    used = llm.start_usage()
+    assert llm.ask_llm("system", "user") == "hello"
+    assert len(llm.embed(["a", "b"])) == 2
+    assert used == {"input_tokens": 7, "output_tokens": 2, "embed_tokens": 3}
+
+
+def test_missing_ollama_model_gives_the_fix(fake_ollama, monkeypatch):
+    monkeypatch.setattr(llm, "CHAT_MODEL", "missing")
+    with pytest.raises(llm.SetupError, match="ollama pull missing"):
+        llm.ask_llm("system", "user")
+
+
+def test_web_page_says_when_ollama_is_off(searcher, monkeypatch):
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1")
+    monkeypatch.setattr(llm, "PROVIDER", "ollama")
+    monkeypatch.setattr(llm, "OLLAMA_URL", "http://127.0.0.1:9")
+    app.dependency_overrides[get_assistant] = lambda: Assistant(searcher, llm.ask_llm)
+    try:
+        response = TestClient(app).post("/ask", json={"question": "Housing aid?"})
+        assert response.status_code == 503 and "Ollama is not running" in response.json()["detail"]
+    finally:
+        app.dependency_overrides.clear()

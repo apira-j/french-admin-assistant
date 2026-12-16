@@ -47,10 +47,10 @@ def main():
     rows, chunks = read_rows(args.file), load_chunks()
     if args.translate:
         from app.assistant import TRANSLATE_PROMPT
-        from app.llm import ask_mistral
+        from app.llm import ask_llm
 
         # Translate once, so that every mode gets exactly the same queries.
-        queries = [ask_mistral(TRANSLATE_PROMPT, r["question"]).strip() for r in rows]
+        queries = [ask_llm(TRANSLATE_PROMPT, r["question"]).strip() for r in rows]
     elif all("french_query" in r for r in rows):
         queries = [r["french_query"] for r in rows]
     else:

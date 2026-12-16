@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from app.assistant import create_assistant
-from app.llm import start_usage
+from app.llm import SetupError, start_usage
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("assistant")
@@ -25,7 +25,7 @@ PAGE = Path(__file__).parent / "static" / "index.html"
 
 
 class Limiter:
-    """Protects your Mistral budget: a maximum number of questions per minute and per day."""
+    """Protects your computer or API budget: a maximum number of questions per minute and per day."""
 
     def __init__(self, per_minute, per_day):
         self.per_minute, self.per_day = per_minute, per_day
@@ -72,6 +72,9 @@ def ask(body: Question, assistant=Depends(get_assistant)):
     used, start = start_usage(), time.perf_counter()
     try:
         reply = assistant.answer(body.question)
+    except SetupError as error:
+        log.error("%s", error)
+        raise HTTPException(503, str(error)) from error
     except Exception as error:
         log.exception("Question failed")
         raise HTTPException(502, "The assistant is not available. Please try again.") from error

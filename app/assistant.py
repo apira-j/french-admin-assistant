@@ -56,11 +56,11 @@ class Assistant:
 def create_assistant(mode=None):
     """SEARCH_MODE chooses the search. Use the one with the best results in your evaluation."""
     from app.ingest import load_chunks
-    from app.llm import ask_mistral
+    from app.llm import ask_llm
     from app.search import create_searcher
 
     mode = mode or os.getenv("SEARCH_MODE", "bm25")
-    return Assistant(create_searcher(mode, load_chunks()), ask_mistral)
+    return Assistant(create_searcher(mode, load_chunks()), ask_llm)
 
 
 if __name__ == "__main__":

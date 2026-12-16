@@ -10,16 +10,18 @@ This is a student project, not an official service or legal advice.
 
 ```
 English question
-  -> French search query (Mistral)
+  -> French search query (LLM)
   -> BM25 + embeddings, merged with reciprocal rank fusion
-  -> optional reranking (Mistral)
+  -> optional reranking (LLM)
   -> answer written only from the retrieved pages
   -> citation check: refused if it cites nothing, or a page that was not retrieved
 ```
 
 The check proves that a cited page was retrieved, not that the page supports every sentence. That part is checked by hand.
 
-## Try it without an API key
+Runs free on your own computer with [Ollama](https://ollama.com) (Ministral 3 and BGE-M3), or with the Mistral API.
+
+## Try it without a model
 
 ```bash
 python -m venv .venv
@@ -52,7 +54,7 @@ _Write 3 real examples from your evaluation._
 | `app/embeddings.py` | Chunks to vectors |
 | `app/search.py` | BM25, embeddings, hybrid and reranking |
 | `app/assistant.py` | Translation, answer, citation check |
-| `app/llm.py` | Mistral calls, retries, token counting |
+| `app/llm.py` | Ollama or Mistral calls, retries, token counting |
 | `app/api.py` | Web page, API, usage limits |
 | `eval/` | Test questions and measurements |
 

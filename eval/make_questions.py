@@ -38,7 +38,7 @@ def pick_pages(chunks, seed=42):
 
 
 def main():
-    from app.llm import ask_mistral
+    from app.llm import ask_llm
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--count", type=int, default=110)
@@ -50,7 +50,7 @@ def main():
         for chunk in pick_pages(load_chunks()):
             if written == args.count:
                 break
-            question = ask_mistral(PROMPT, f"{chunk['title']}\n{chunk['text']}").strip()
+            question = ask_llm(PROMPT, f"{chunk['title']}\n{chunk['text']}").strip()
             if "SKIP" in question:
                 continue
             row = {"question": question, "expected": [chunk["page_id"]], "title": chunk["title"], "url": chunk["url"]}

@@ -9,6 +9,8 @@ from pathlib import Path
 
 import numpy as np
 
+from app.llm import EMBED_MODEL
+
 VECTORS_FILE = Path("data/vectors.npz")
 BATCH_SIZE = 32
 
@@ -18,8 +20,8 @@ def chunk_text(chunk):
 
 
 def fingerprint(chunks):
-    """A short code that changes when the chunks change."""
-    return hashlib.sha256("\n".join(chunk_text(c) for c in chunks).encode()).hexdigest()
+    """A short code that changes when the chunks or the embedding model change."""
+    return hashlib.sha256("\n".join([EMBED_MODEL, *(chunk_text(c) for c in chunks)]).encode()).hexdigest()
 
 
 def normalize(vectors):
