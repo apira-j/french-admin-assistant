@@ -19,7 +19,7 @@ English question
 
 The check proves that a cited page was retrieved, not that the page supports every sentence. That part is checked by hand.
 
-Runs free on your own computer with [Ollama](https://ollama.com) (Ministral 3 and BGE-M3), or with the Mistral API.
+Runs free on your own computer with [Ollama](https://ollama.com) (Ministral 3 and BGE-M3), or online with Groq or the Mistral API.
 
 ## Try it without a model
 
@@ -60,8 +60,10 @@ _Write 3 real examples from your evaluation._
 
 ## Data source
 
+Guides in `data/extra` are short summaries written for this project from the official pages they link to. They are not official texts. Each one shows the date it was last checked.
+
 Service-Public.gouv.fr / DILA, Licence Ouverte 2.0. The licence terms ask reusers to state these:
 
 - Download URL: _fill in_
-- File name: _fill in_
-- File date: _fill in_
+- File name: `vosdroits-latest.zip`
+- File date: _fill in (the date you downloaded it)_

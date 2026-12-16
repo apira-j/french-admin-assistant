@@ -10,14 +10,7 @@ import argparse
 import json
 import random
 
-from app.ingest import load_chunks
-from app.search import tokenize
-
-TOPICS = set(
-    "etudiant etudiante etranger sejour visa logement loyer locataire bail apl stage apprentissage "
-    "alternance permis vitale sante mutuelle bourse impot emploi salarie passeport naissance mariage "
-    "pacs banque transport vehicule".split()
-)
+from app.ingest import is_for_students, load_chunks
 
 PROMPT = (
     "Write one realistic question in simple English that an international student in France could "
@@ -27,13 +20,16 @@ PROMPT = (
 
 
 def pick_pages(chunks, seed=42):
-    """One chunk per student-related page, in random order."""
-    pages = {}
+    """One random chunk (long enough to ask about) per student-related page, in random order."""
+    chooser, pages = random.Random(seed), {}
     for chunk in chunks:
-        if TOPICS & set(tokenize(chunk["title"])):
-            pages.setdefault(chunk["page_id"], chunk)
-    picked = list(pages.values())
-    random.Random(seed).shuffle(picked)
+        if is_for_students(chunk["title"]):
+            pages.setdefault(chunk["page_id"], []).append(chunk)
+    picked = []
+    for page_chunks in pages.values():
+        long_enough = [c for c in page_chunks if len(c["text"].split()) >= 40]
+        picked.append(chooser.choice(long_enough or page_chunks))
+    chooser.shuffle(picked)
     return picked
 
 

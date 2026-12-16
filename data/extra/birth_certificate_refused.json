@@ -1,0 +1,37 @@
+{
+  "id": "A1",
+  "title": "Acte de naissance étranger (certificat de naissance) refusé, rejeté ou non conforme : immatriculation et numéro de sécurité sociale",
+  "checked": "2026-12-16",
+  "sections": [
+    {
+      "heading": "Quels documents sont acceptés ?",
+      "url": "https://www.ameli.fr/assure/droits-demarches/europe-international/protection-sociale-france/ne-etranger-demander-numero-securite-sociale",
+      "text": "L'Assurance maladie accepte la copie intégrale de l'acte de naissance, l'extrait d'acte de naissance avec filiation (noms des parents) ou une pièce établie par un consulat, sauf si elle a été faite à partir d'un document d'identité."
+    },
+    {
+      "heading": "Faut-il une traduction ?",
+      "url": "https://www.ameli.fr/assure/droits-demarches/europe-international/protection-sociale-france/ne-etranger-demander-numero-securite-sociale",
+      "text": "L'acte de naissance doit être plurilingue ou traduit par un traducteur assermenté. Il faut joindre l'acte en langue originale à la traduction."
+    },
+    {
+      "heading": "Faut-il une légalisation ou une apostille ?",
+      "url": "https://www.ameli.fr/assure/droits-demarches/europe-international/protection-sociale-france/ne-etranger-demander-numero-securite-sociale",
+      "text": "Selon le pays de naissance, l'acte doit être légalisé ou porter une apostille pour être reconnu en France. Le tableau du ministère des Affaires étrangères indique la règle pour chaque pays. Par exemple, il prévoit la légalisation pour un acte de naissance du Sri Lanka : https://www.diplomatie.gouv.fr/files/files/leg-tableau-recap-du-droit-conventionnel-11-09-26.pdf"
+    },
+    {
+      "heading": "Que faire si l'acte de naissance est refusé ?",
+      "url": "https://www.ameli.fr/assure/droits-demarches/europe-international/protection-sociale-france/ne-etranger-demander-numero-securite-sociale",
+      "text": "Lire le motif du refus, vérifier la filiation, la traduction et la légalisation ou l'apostille, puis renvoyer un document conforme. En cas de doute, contacter la caisse primaire d'assurance maladie (CPAM), car elle seule peut consulter le dossier."
+    },
+    {
+      "heading": "Que se passe-t-il sans document conforme ?",
+      "url": "https://www.ameli.fr/assure/droits-demarches/europe-international/protection-sociale-france/ne-etranger-demander-numero-securite-sociale",
+      "text": "Prévenir l'Assurance maladie au plus tôt. Sans acte de naissance conforme, 6 mois après l'ouverture des droits, les droits sont suspendus et les remboursements bloqués. Après 9 mois, les droits sont supprimés et les sommes versées peuvent être réclamées. Les droits sont rétablis si un document conforme est fourni ensuite."
+    },
+    {
+      "heading": "Quel est le délai ?",
+      "url": "https://www.ameli.fr/assure/droits-demarches/europe-international/protection-sociale-france/ne-etranger-demander-numero-securite-sociale",
+      "text": "L'instruction du numéro de sécurité sociale définitif prend 9 mois. Un numéro provisoire (NIA) permet d'être remboursé en attendant, mais pas d'obtenir la carte Vitale ni d'ouvrir un compte ameli."
+    }
+  ]
+}

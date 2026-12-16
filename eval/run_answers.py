@@ -24,6 +24,7 @@ def run(assistant, rows, answerable):
                 "question": row["question"],
                 "answerable": answerable,
                 "answered": bool(reply["sources"]),
+                "refused because": reply["refused"] or "",
                 "answer": reply["answer"],
                 "links": " ".join(s["url"] for s in reply["sources"]),
                 "seconds": round(time.perf_counter() - start, 2),

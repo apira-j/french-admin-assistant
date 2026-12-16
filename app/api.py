@@ -80,5 +80,5 @@ def ask(body: Question, assistant=Depends(get_assistant)):
         raise HTTPException(502, "The assistant is not available. Please try again.") from error
     reply["seconds"] = round(time.perf_counter() - start, 2)
     # The question itself is not logged, because it can contain personal details.
-    log.info("seconds=%s answered=%s usage=%s", reply["seconds"], bool(reply["sources"]), used)
+    log.info("seconds=%s refused=%s usage=%s", reply["seconds"], reply["refused"], used)
     return reply

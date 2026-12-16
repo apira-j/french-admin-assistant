@@ -1,6 +1,7 @@
 """The only file that talks to a language model. Everything else can be tested without one.
 
-LLM_PROVIDER=ollama   (default) free, runs on your own computer
+LLM_PROVIDER=ollama   (default) free, runs on your own computer, slow without a good GPU
+LLM_PROVIDER=groq     free online model with daily limits, needs GROQ_API_KEY
 LLM_PROVIDER=mistral  the paid Mistral API, needs MISTRAL_API_KEY
 """
 
@@ -15,9 +16,11 @@ from mistralai.client import Mistral
 from mistralai.client.errors import SDKError
 
 PROVIDER = os.getenv("LLM_PROVIDER", "ollama")
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
 DEFAULTS = {
     "ollama": ("ministral-3:3b", "bge-m3"),
+    "groq": ("openai/gpt-oss-120b", "bge-m3"),  # Groq has no embeddings: Ollama makes them
     "mistral": ("mistral-small-latest", "mistral-embed"),
 }
 if PROVIDER not in DEFAULTS:
@@ -44,6 +47,37 @@ def add_usage(kind, tokens):
     counter = usage.get()
     if counter is not None:
         counter[kind] += tokens or 0
+
+
+def call_groq(body, attempts=4):
+    key = os.getenv("GROQ_API_KEY")
+    if not key:
+        raise SetupError("GROQ_API_KEY is not set. See STEPS.md.")
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {key}",
+        "User-Agent": "french-admin-assistant",
+    }
+    for attempt in range(attempts):
+        try:
+            request = urllib.request.Request(GROQ_URL, json.dumps(body).encode(), headers)
+            with urllib.request.urlopen(request, timeout=90) as response:
+                return json.load(response)
+        except urllib.error.HTTPError as error:
+            details = error.read().decode(errors="replace")
+            if error.code == 401:
+                raise SetupError("The Groq key is not valid. Check GROQ_API_KEY.") from error
+            if error.code == 429:
+                wait = float(error.headers.get("retry-after") or 2**attempt)
+                if wait > 65 or attempt == attempts - 1:
+                    raise SetupError("The free Groq limit is reached. Please try again later.") from error
+            elif error.code >= 500 and attempt < attempts - 1:
+                wait = 2**attempt
+            else:
+                raise RuntimeError(f"Groq error {error.code}: {details}") from error
+            time.sleep(wait)
+        except urllib.error.URLError as error:
+            raise SetupError("Could not reach Groq. Check your internet connection.") from error
 
 
 def call_ollama(path, body):
@@ -81,12 +115,21 @@ def ask_llm(system, user):
     messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
     if PROVIDER == "ollama":
         # num_ctx is how much text the model can read. Reranking sends 20 passages.
-        options = {"temperature": 0, "num_ctx": 12288}
+        options = {"temperature": 0, "num_ctx": 8192, "num_predict": 500}
         body = {"model": CHAT_MODEL, "messages": messages, "stream": False, "options": options}
         reply = call_ollama("/api/chat", body)
         add_usage("input_tokens", reply.get("prompt_eval_count"))
         add_usage("output_tokens", reply.get("eval_count"))
         return reply["message"]["content"]
+
+    if PROVIDER == "groq":
+        body = {"model": CHAT_MODEL, "messages": messages, "temperature": 0, "max_completion_tokens": 2000}
+        if "gpt-oss" in CHAT_MODEL:
+            body["reasoning_effort"] = "low"
+        reply = call_groq(body)
+        add_usage("input_tokens", reply["usage"]["prompt_tokens"])
+        add_usage("output_tokens", reply["usage"]["completion_tokens"])
+        return reply["choices"][0]["message"]["content"] or ""
 
     response = call_mistral(
         lambda client: client.chat.complete(model=CHAT_MODEL, temperature=0, messages=messages)
@@ -98,7 +141,7 @@ def ask_llm(system, user):
 
 def embed(texts):
     """Turn a list of texts into a list of vectors."""
-    if PROVIDER == "ollama":
+    if PROVIDER != "mistral":
         reply = call_ollama("/api/embed", {"model": EMBED_MODEL, "input": texts})
         add_usage("embed_tokens", reply.get("prompt_eval_count"))
         return reply["embeddings"]

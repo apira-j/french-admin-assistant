@@ -11,7 +11,7 @@ from app import llm
 from app.api import Limiter, app, get_assistant
 from app.assistant import NO_ANSWER, Assistant
 from app.embeddings import build_vectors, load_vectors, normalize
-from app.ingest import build_chunks, split_words
+from app.ingest import build_chunks, is_for_students, load_extra, parse_page, split_words
 from app.search import BM25Search, EmbeddingSearch, HybridSearch, RerankSearch, tokenize
 from eval.make_questions import pick_pages
 from eval.run_answers import run, summarize
@@ -202,6 +202,42 @@ def test_ollama_chat_and_embeddings(fake_ollama):
     assert used == {"input_tokens": 7, "output_tokens": 2, "embed_tokens": 3}
 
 
+def test_groq(fake_ollama, monkeypatch):
+    """First the server is busy, then it answers."""
+    usage = {"prompt_tokens": 5, "completion_tokens": 1}
+    replies = [429, {"choices": [{"message": {"content": "hi"}}], "usage": usage}]
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            self.rfile.read(int(self.headers["Content-Length"]))
+            assert self.headers["Authorization"] == "Bearer test"
+            reply = replies.pop(0)
+            self.send_response(reply if reply == 429 else 200)
+            self.send_header("retry-after", "0.01")
+            self.end_headers()
+            self.wfile.write(json.dumps(reply).encode())
+
+        def log_message(self, *args):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    monkeypatch.setenv("GROQ_API_KEY", "test")
+    monkeypatch.setattr(llm, "PROVIDER", "groq")
+    monkeypatch.setattr(llm, "GROQ_URL", f"http://127.0.0.1:{server.server_port}")
+    assert llm.ask_llm("system", "user") == "hi"
+    server.shutdown()
+    server.server_close()
+    monkeypatch.delenv("GROQ_API_KEY")
+    with pytest.raises(llm.SetupError, match="GROQ_API_KEY"):
+        llm.ask_llm("system", "user")
+
+
+def test_other_citation_brackets_work(searcher):
+    reply = Assistant(searcher, fake_llm("Apply online【F90001】.")).answer("Housing aid?")
+    assert reply["sources"][0]["id"] == "F90001" and reply["refused"] is None
+
+
 def test_missing_ollama_model_gives_the_fix(fake_ollama, monkeypatch):
     monkeypatch.setattr(llm, "CHAT_MODEL", "missing")
     with pytest.raises(llm.SetupError, match="ollama pull missing"):
@@ -218,3 +254,40 @@ def test_web_page_says_when_ollama_is_off(searcher, monkeypatch):
         assert response.status_code == 503 and "Ollama is not running" in response.json()["detail"]
     finally:
         app.dependency_overrides.clear()
+
+
+def test_sections_are_not_mixed():
+    page = """<Publication ID="F1" spUrl="https://example.org/F1"><title>Carte</title>
+      <ListeSituations>
+        <Situation><Titre>1re demande</Titre><Texte><Paragraphe>Payez 100.</Paragraphe></Texte></Situation>
+        <Situation><Titre>Renouvellement</Titre><Texte><Paragraphe>Renouvellement</Paragraphe>
+          <Paragraphe>Payez 200.</Paragraphe></Texte></Situation>
+      </ListeSituations>
+      <Reference><Titre>Code</Titre><Texte><Paragraphe>Article</Paragraphe></Texte></Reference>
+    </Publication>"""
+    chunks = parse_page(page.encode())
+    assert [c["text"] for c in chunks] == ["1re demande : Payez 100.", "Renouvellement : Payez 200."]
+    assert chunks[0]["url"] == "https://example.org/F1"
+
+
+def test_student_filter():
+    assert is_for_students("Étudiant étranger en France")
+    assert not is_for_students("Chasse au gibier")
+
+
+def test_context_adds_the_same_situation_only():
+    def chunk(number, situation):
+        return {"chunk_id": f"F1-{number}", "page_id": "F1", "situation": situation}
+
+    chunks = [chunk(0, "first"), chunk(1, "renewal"), chunk(2, "renewal"), chunk(3, "renewal")]
+    assistant = Assistant(None, None, chunks)
+    assert [c["chunk_id"] for c in assistant.add_context([chunks[3]])] == ["F1-1", "F1-2", "F1-3"]
+    assert [c["chunk_id"] for c in assistant.add_context([chunks[3]], limit=2)] == ["F1-2", "F1-3"]
+
+
+def test_birth_certificate_guide_is_found_and_cited():
+    chunks = build_chunks("data/sample") + load_extra()
+    search = BM25Search(chunks)
+    replies = iter(["acte de naissance refusé numéro de sécurité sociale", "Check the translation [A1]."])
+    reply = Assistant(search, lambda system, user: next(replies), chunks).answer("My birth certificate was rejected")
+    assert reply["sources"][0]["id"] == "A1" and "ameli.fr" in reply["sources"][0]["url"]
