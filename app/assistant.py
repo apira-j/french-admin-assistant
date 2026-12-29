@@ -10,8 +10,10 @@ import sys
 NO_ANSWER = "I could not find this in the official pages I have."
 
 TRANSLATE_PROMPT = (
-    "Translate the user's question into a short French search query using the words of the "
-    "French administration. Return only the query. Never answer the question."
+    "Translate the user's question into a French search query of at most 8 words, using the "
+    "words of the French administration. The user is a student in France, so include the word "
+    "étudiant when it helps. Return only the query, with no names of benefits the user did "
+    "not mention. Never answer the question."
 )
 
 ANSWER_PROMPT = (

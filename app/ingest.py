@@ -48,7 +48,8 @@ TOPICS = set(
     "etudiant etudiante etudiants etranger etrangere etrangers sejour visa logement loyer locataire "
     "bail colocation apl garant caution stage stagiaire apprentissage apprenti alternance permis "
     "vitale mutuelle bourse crous universite diplome impot impots smic passeport pacs bancaire "
-    "nationalite naturalisation regroupement naissance traduction traducteur sociale".split()
+    "nationalite naturalisation regroupement naissance traduction traducteur sociale "
+    "hebergement precarite".split()
 )
 
 

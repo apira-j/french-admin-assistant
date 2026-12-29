@@ -26,7 +26,8 @@ def tokenize(text):
     """'Étudiant étranger' -> ['etudiant', 'etranger']"""
     text = unicodedata.normalize("NFD", text.lower())
     text = "".join(c for c in text if unicodedata.category(c) != "Mn")
-    return [w for w in re.findall(r"[a-z0-9]+", text) if w not in STOPWORDS]
+    words = [w for w in re.findall(r"[a-z0-9]+", text) if w not in STOPWORDS]
+    return [w[:-1] if len(w) > 3 and w[-1] in "sx" else w for w in words]  # "aides" -> "aide"
 
 
 class BM25Search:
