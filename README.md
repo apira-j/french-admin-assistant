@@ -6,8 +6,7 @@ Built for international students in France, who often have to deal with residenc
 
 This is a student project, not an official service or legal advice.
 
-Demo: [Try the live app](https://french-admin-assistant.onrender.com\) (free hosting, so the first visit can take about a minute)
-
+Demo: https://french-admin-assistant.onrender.com
 
 ## How it works
 
