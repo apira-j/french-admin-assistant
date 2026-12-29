@@ -337,9 +337,9 @@ function withCitations(text, sources) {
   const urls = Object.fromEntries(sources.map(s => [s.id, s.url]));
   const parts = [];
   let last = 0;
-  for (const match of text.matchAll(/\[([AF]\d+(?:\s*,\s*[AF]\d+)*)\]/g)) {
+  for (const match of text.matchAll(/\[\s*([AF]\d+(?:\s*[,;]\s*[AF]\d+)*)\s*\]/g)) {
     parts.push(text.slice(last, match.index));
-    for (const id of match[1].split(/\s*,\s*/)) {
+    for (const id of match[1].split(/\s*[,;]\s*/)) {
       parts.push(urls[id]
         ? el("a", { className: "cite", href: urls[id], target: "_blank", rel: "noopener", textContent: id, title: "Open the official page" })
         : el("span", { className: "cite", textContent: id }));

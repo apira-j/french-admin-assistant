@@ -28,7 +28,7 @@ def tokenize(text):
     """'Étudiant étranger' -> ['etudiant', 'etranger']"""
     text = unicodedata.normalize("NFD", text.lower())
     text = "".join(c for c in text if unicodedata.category(c) != "Mn")
-    words = [w for w in re.findall(r"[a-z0-9]+", text) if w not in STOPWORDS]
+    words = [w for w in re.findall(r"[a-z0-9]+", text) if w not in STOPWORDS and not is_date_word(w)]
     return [stem(w) for w in words]
 
 
@@ -36,6 +36,14 @@ def tokenize(text):
 # "renouveler" and "renouvellement" both become "renouvel", "aides" becomes "aid".
 ENDINGS = ("issements", "issement", "ements", "ement", "ations", "ation", "ables", "able",
            "euses", "euse", "eurs", "eur", "ees", "ee", "es", "er", "ez", "e", "s", "x")
+
+
+MONTHS = set("janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre".split())
+
+
+def is_date_word(word):
+    """Days, months and years match many unrelated pages, so they are left out of the search."""
+    return word in MONTHS or (word.isdigit() and (len(word) <= 2 or word.startswith(("19", "20")) and len(word) == 4))
 
 
 def stem(word):

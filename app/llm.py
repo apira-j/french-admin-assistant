@@ -123,7 +123,7 @@ def ask_llm(system, user):
         return reply["message"]["content"]
 
     if PROVIDER == "groq":
-        body = {"model": CHAT_MODEL, "messages": messages, "temperature": 0, "max_completion_tokens": 2000}
+        body = {"model": CHAT_MODEL, "messages": messages, "temperature": 0, "seed": 7, "max_completion_tokens": 2000}
         if "gpt-oss" in CHAT_MODEL:
             body["reasoning_effort"] = "low"
         reply = call_groq(body)

@@ -301,3 +301,18 @@ def test_birth_certificate_guide_is_found_and_cited():
 
 def test_filler_words_are_ignored():
     assert tokenize("renouvellement visa étudiant procédure française") == tokenize("renouvellement visa étudiant")
+
+
+def test_line_numbers_in_citations_are_removed(searcher):
+    reply = Assistant(searcher, fake_llm("Apply online [F90001†L2-L4].")).answer("Housing aid?")
+    assert reply["answer"] == "Apply online [F90001]." and reply["sources"][0]["id"] == "F90001"
+
+
+def test_dates_are_ignored_in_search():
+    assert tokenize("renouvellement visa étudiant 9 mars 2027") == tokenize("renouvellement visa étudiant")
+    assert "125" in tokenize("moto 125")
+
+
+def test_spaces_inside_citations_are_removed(searcher):
+    reply = Assistant(searcher, fake_llm("Apply online [\u202fF90001 ].")).answer("Housing aid?")
+    assert reply["answer"] == "Apply online [F90001]."
