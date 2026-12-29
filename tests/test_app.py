@@ -48,7 +48,12 @@ def test_split_words_keeps_all_words():
 
 
 def test_tokenize_removes_accents():
-    assert tokenize("Étudiant étranger") == ["etudiant", "etranger"]
+    assert tokenize("Étudiant étranger") == ["etudiant", "etrang"]
+
+
+def test_related_words_match():
+    assert tokenize("renouveler") == tokenize("renouvellement")
+    assert tokenize("aides financières") == tokenize("aide financière")
 
 
 def test_search_finds_the_right_page(searcher):
@@ -291,3 +296,8 @@ def test_birth_certificate_guide_is_found_and_cited():
     replies = iter(["acte de naissance refusé numéro de sécurité sociale", "Check the translation [A1]."])
     reply = Assistant(search, lambda system, user: next(replies), chunks).answer("My birth certificate was rejected")
     assert reply["sources"][0]["id"] == "A1" and "ameli.fr" in reply["sources"][0]["url"]
+
+
+
+def test_filler_words_are_ignored():
+    assert tokenize("renouvellement visa étudiant procédure française") == tokenize("renouvellement visa étudiant")

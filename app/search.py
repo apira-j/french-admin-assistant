@@ -18,7 +18,9 @@ from app.embeddings import normalize
 STOPWORDS = set(
     "au aux avec ce ces cette comment dans de des du elle en est et etre il je la le les "
     "leur ma mon ne nous on ou par pas pour puis que quel quelle quels quelles qui sa se "
-    "ses son sont sur un une vos votre vous d l s n qu faire obtenir".split()
+    "ses son sont sur un une vos votre vous d l s n qu faire obtenir "
+    # Words a translation often adds that match almost every page.
+    "procedure procedures demarche demarches france francais francaise".split()
 )
 
 
@@ -27,7 +29,23 @@ def tokenize(text):
     text = unicodedata.normalize("NFD", text.lower())
     text = "".join(c for c in text if unicodedata.category(c) != "Mn")
     words = [w for w in re.findall(r"[a-z0-9]+", text) if w not in STOPWORDS]
-    return [w[:-1] if len(w) > 3 and w[-1] in "sx" else w for w in words]  # "aides" -> "aide"
+    return [stem(w) for w in words]
+
+
+# Word endings to cut, longest first, so that related words match:
+# "renouveler" and "renouvellement" both become "renouvel", "aides" becomes "aid".
+ENDINGS = ("issements", "issement", "ements", "ement", "ations", "ation", "ables", "able",
+           "euses", "euse", "eurs", "eur", "ees", "ee", "es", "er", "ez", "e", "s", "x")
+
+
+def stem(word):
+    if len(word) <= 4 or word.isdigit():
+        return word
+    for ending in ENDINGS:
+        if word.endswith(ending) and len(word) - len(ending) >= 4:
+            word = word[: -len(ending)]
+            break
+    return re.sub(r"(.)\1", r"\1", word)  # "renouvell" -> "renouvel"
 
 
 class BM25Search:
