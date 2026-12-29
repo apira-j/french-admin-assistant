@@ -3,87 +3,460 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>French Admin Assistant</title>
+<title>French Admin Assistant · French paperwork, explained in English</title>
+<meta name="description" content="Ask about French administration in English and get answers built only from official French pages, with a link to each one.">
 <style>
-  :root { color-scheme: light; --ink: #17233b; --soft: #5a6579; --line: #cfd6e1; --blue: #1f4fbf; }
+  :root {
+    --blue: #0055a4;
+    --red: #ef4135;
+    --bg: #f5f7fb;
+    --surface: #ffffff;
+    --surface-2: #eef2f8;
+    --ink: #0f1b2d;
+    --soft: #4d5b72;
+    --faint: #8090a8;
+    --line: #dbe2ec;
+    --accent: #0055a4;
+    --accent-ink: #ffffff;
+    --accent-soft: #e5eefa;
+    --ok: #0f7a54;
+    --ok-soft: #e2f4ec;
+    --warn: #8a5a00;
+    --warn-soft: #fcf1d8;
+    --error: #b42318;
+    --error-soft: #fde9e7;
+    --hero: linear-gradient(135deg, #0b2a55 0%, #0055a4 58%, #2d6fc0 100%);
+    --shadow: 0 1px 2px rgba(15, 27, 45, .05), 0 10px 30px rgba(15, 27, 45, .08);
+    --radius: 16px;
+    --wrap: 1200px;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1018;
+      --surface: #131b27;
+      --surface-2: #19232f;
+      --ink: #e9eef6;
+      --soft: #a5b1c4;
+      --faint: #74829a;
+      --line: #263243;
+      --accent: #6aa7ff;
+      --accent-ink: #061a36;
+      --accent-soft: #15253d;
+      --ok: #4cd19a;
+      --ok-soft: #10291f;
+      --warn: #f2c66b;
+      --warn-soft: #2c2312;
+      --error: #f59a91;
+      --error-soft: #321917;
+      --hero: linear-gradient(135deg, #071730 0%, #0b2f63 60%, #164a8f 100%);
+      --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+      color-scheme: dark;
+    }
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; background: #f5f7fa; color: var(--ink); font: 17px/1.6 system-ui, sans-serif; }
-  main { max-width: 680px; margin: 0 auto; padding: 56px 20px; }
-  h1 { font-size: 32px; line-height: 1.2; margin: 0 0 8px; }
-  p { margin: 0 0 16px; }
-  .soft { color: var(--soft); font-size: 15px; }
-  label { display: block; font-weight: 600; margin: 32px 0 8px; }
-  textarea { width: 100%; min-height: 96px; padding: 12px; font: inherit; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: inherit; resize: vertical; }
-  button { font: inherit; cursor: pointer; border-radius: 8px; }
-  #send { margin-top: 12px; padding: 10px 24px; border: 0; background: var(--blue); color: #fff; font-weight: 600; }
-  #send:disabled { opacity: .6; cursor: wait; }
-  :focus-visible { outline: 3px solid #8fb0ff; outline-offset: 2px; }
-  #result { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
-  #answer { white-space: pre-wrap; overflow-wrap: anywhere; }
-  h2 { font-size: 17px; margin: 24px 0 8px; }
-  ul { margin: 0 0 16px; padding-left: 20px; }
-  a { color: var(--blue); }
-  footer { margin-top: 48px; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 28px; }
+  button { font: inherit; cursor: pointer; }
+
+  /* Flag stripe and navigation */
+  .stripe { height: 4px; background: linear-gradient(90deg, var(--blue) 0 33.3%, #fff 33.3% 66.6%, var(--red) 66.6%); }
+  nav { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--surface) 88%, transparent);
+        backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; align-items: center; gap: 24px; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-weight: 750; font-size: 17px; }
+  .flag { width: 30px; height: 22px; border-radius: 4px; overflow: hidden; display: flex; box-shadow: 0 0 0 1px var(--line); flex: none; }
+  .flag i { flex: 1; } .flag i:nth-child(1) { background: var(--blue); } .flag i:nth-child(2) { background: #fff; } .flag i:nth-child(3) { background: var(--red); }
+  .links { display: flex; gap: 22px; margin-left: auto; }
+  .links a { color: var(--soft); text-decoration: none; font-size: 15px; font-weight: 550; }
+  .links a:hover { color: var(--ink); }
+  .pill { font-size: 12px; font-weight: 650; color: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+
+  /* Hero */
+  .hero { background: var(--hero); color: #fff; position: relative; overflow: hidden; }
+  .hero::after { content: ""; position: absolute; inset: auto -10% -60% auto; width: 620px; height: 620px; border-radius: 50%;
+                 background: radial-gradient(circle, rgba(255,255,255,.12), transparent 65%); pointer-events: none; }
+  .hero .wrap { display: grid; grid-template-columns: 1.35fr 1fr; gap: 48px; padding-top: 64px; padding-bottom: 72px; position: relative; z-index: 1; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 650; letter-spacing: .02em;
+             background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); padding: 4px 12px; border-radius: 999px; }
+  .hero h1 { font-size: clamp(32px, 4.4vw, 52px); line-height: 1.08; letter-spacing: -.02em; margin: 18px 0 14px; }
+  .hero h1 span { color: #ffd6d2; }
+  .hero p.lead { font-size: 18px; color: rgba(255,255,255,.86); margin: 0 0 28px; max-width: 560px; }
+
+  .ask { background: var(--surface); color: var(--ink); border-radius: var(--radius); padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+  .ask label { display: block; font-weight: 700; margin-bottom: 8px; font-size: 15px; }
+  textarea { width: 100%; min-height: 96px; padding: 14px 16px; font: inherit; font-size: 17px; color: inherit; resize: vertical;
+             background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; }
+  textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .ask .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+  .hint { color: var(--faint); font-size: 13px; }
+  #send { border: 0; border-radius: 12px; padding: 12px 26px; font-weight: 700; font-size: 16px;
+          background: var(--accent); color: var(--accent-ink); display: inline-flex; align-items: center; gap: 10px; }
+  #send:hover { filter: brightness(1.08); }
+  #send:disabled { opacity: .7; cursor: wait; }
+  .spinner { width: 15px; height: 15px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent;
+             animation: spin .8s linear infinite; display: none; }
+  #send:disabled .spinner { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .quick { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .quick span { font-size: 13px; color: rgba(255,255,255,.75); margin-right: 2px; }
+  .chip { border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.1); color: #fff; border-radius: 999px;
+          padding: 6px 13px; font-size: 14px; text-align: left; }
+  .chip:hover { background: rgba(255,255,255,.2); }
+
+  .facts { align-self: center; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .fact { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); border-radius: var(--radius); padding: 20px; }
+  .fact b { display: block; font-size: 30px; line-height: 1.1; letter-spacing: -.02em; }
+  .fact small { color: rgba(255,255,255,.8); font-size: 14px; }
+  .fact.wide { grid-column: 1 / -1; display: flex; gap: 14px; align-items: center; }
+  .fact.wide .flag { width: 42px; height: 30px; }
+
+  /* Sections */
+  section.block { padding: 64px 0; }
+  .head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 26px; flex-wrap: wrap; }
+  .head h2 { font-size: 28px; letter-spacing: -.01em; margin: 0; }
+  .head p { margin: 4px 0 0; color: var(--soft); }
+
+  /* Result */
+  #resultSection { padding-top: 40px; padding-bottom: 8px; scroll-margin-top: 64px; }
+  .result { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+  .result.single { grid-template-columns: minmax(0, 1fr); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 26px; }
+  .question { font-size: 13px; color: var(--faint); margin: 0 0 6px; }
+  .question b { color: var(--ink); font-size: 18px; display: block; margin-top: 2px; }
+  .status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 4px 12px; margin: 14px 0 6px; }
+  .status.ok { background: var(--ok-soft); color: var(--ok); }
+  .status.none { background: var(--warn-soft); color: var(--warn); }
+  .status.error { background: var(--error-soft); color: var(--error); }
+  #answer { overflow-wrap: anywhere; font-size: 16.5px; }
+  #answer p { margin: 12px 0; }
+  #answer h3 { font-size: 16px; margin: 22px 0 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+  #answer h3:first-child { border-top: 0; padding-top: 0; margin-top: 12px; }
+  #answer ol, #answer ul { margin: 8px 0 12px; padding-left: 24px; }
+  #answer li { margin-bottom: 8px; padding-left: 4px; }
+  .cite { display: inline-block; font-size: 11px; font-weight: 750; line-height: 1; vertical-align: 2px; padding: 4px 7px; margin-left: 4px;
+          border-radius: 6px; text-decoration: none; background: var(--accent-soft); color: var(--accent); }
+  .cite:hover { text-decoration: underline; }
+  .meta { color: var(--faint); font-size: 13px; margin: 20px 0 0; padding-top: 14px; border-top: 1px dashed var(--line); }
+  .side { position: sticky; top: 84px; display: grid; gap: 16px; }
+  .side h4 { margin: 0 0 12px; font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--soft); }
+  .source { display: block; padding: 14px; border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: inherit;
+            background: var(--surface-2); margin-bottom: 10px; }
+  .source:hover { border-color: var(--accent); }
+  .source .id { font-size: 12px; font-weight: 750; color: var(--accent); }
+  .source b { display: block; font-weight: 650; line-height: 1.4; margin: 4px 0; }
+  .source small { color: var(--faint); }
+  .note { font-size: 14px; color: var(--soft); }
+  .note p { margin: 0 0 8px; }
+  .skeleton { display: grid; gap: 12px; margin-top: 16px; }
+  .skeleton span { height: 13px; border-radius: 7px; background: var(--line); animation: pulse 1.2s ease-in-out infinite; }
+  .skeleton span:nth-child(2) { width: 94%; } .skeleton span:nth-child(3) { width: 82%; } .skeleton span:nth-child(4) { width: 64%; }
+  @keyframes pulse { 50% { opacity: .45; } }
+
+  /* Topics */
+  .topics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .topic { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px;
+           color: inherit; box-shadow: var(--shadow); transition: transform .15s, border-color .15s; }
+  .topic:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .topic .icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 22px;
+                 background: var(--accent-soft); margin-bottom: 14px; }
+  .topic h3 { margin: 0 0 6px; font-size: 18px; }
+  .topic p { margin: 0 0 14px; color: var(--soft); font-size: 15px; }
+  .topic .try { font-size: 14px; font-weight: 650; color: var(--accent); }
+
+  /* How it works */
+  .how { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; counter-reset: step; }
+  .step { position: relative; padding: 22px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--line); }
+  .step::before { counter-increment: step; content: counter(step); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+                  background: var(--accent); color: var(--accent-ink); font-weight: 800; margin-bottom: 12px; }
+  .step h3 { margin: 0 0 6px; font-size: 17px; }
+  .step p { margin: 0; color: var(--soft); font-size: 15px; }
+
+  /* Footer */
+  footer { padding: 40px 0 48px; color: var(--soft); font-size: 14px; }
+  footer .wrap { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 32px; }
+  footer h4 { color: var(--ink); margin: 0 0 10px; font-size: 14px; }
+  footer p { margin: 0 0 8px; }
+  footer a { color: var(--soft); }
+  .legal { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 18px; grid-column: 1 / -1; color: var(--faint); font-size: 13px; }
+
+  @media (max-width: 980px) {
+    .hero .wrap { grid-template-columns: 1fr; gap: 28px; padding-top: 40px; padding-bottom: 48px; }
+    .result { grid-template-columns: 1fr; }
+    .side { position: static; }
+    .topics { grid-template-columns: 1fr 1fr; }
+    .steps { grid-template-columns: 1fr 1fr; }
+    footer .wrap { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 620px) {
+    .wrap { padding: 0 18px; }
+    .links { display: none; }
+    nav .pill { margin-left: auto; }
+    .facts { grid-template-columns: 1fr 1fr; }
+    .fact { padding: 14px; } .fact b { font-size: 24px; }
+    .topics, .steps, footer .wrap { grid-template-columns: 1fr; }
+    #send { width: 100%; justify-content: center; }
+    .card { padding: 18px; }
+    section.block { padding: 44px 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
-<main>
-  <h1>French Admin Assistant</h1>
-  <p>Ask in English. Get an answer with links to the official French pages.</p>
-  <form id="form">
-    <label for="question">Your question</label>
-    <textarea id="question" required minlength="3" maxlength="500" placeholder="How do I renew my student residence permit?"></textarea>
-    <button id="send">Ask</button>
-  </form>
-  <section id="result" aria-live="polite" hidden>
-    <p id="answer"></p>
-    <div id="sourcesBox"><h2>Official pages</h2><ul id="sources"></ul></div>
-    <p id="details" class="soft"></p>
-  </section>
-  <footer class="soft">
-    <p>Student project, not an official service or legal advice. Answers can be wrong, so check the linked page. Don't enter personal details.</p>
-    <p>Data: Service-Public.gouv.fr / DILA, Licence Ouverte 2.0.</p>
-  </footer>
-</main>
+<div class="stripe" aria-hidden="true"></div>
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="flag" aria-hidden="true"><i></i><i></i><i></i></span>French Admin Assistant</a>
+    <div class="links">
+      <a href="#topics">Topics</a>
+      <a href="#how">How it works</a>
+      <a href="https://github.com/apira-j/french-admin-assistant" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <span class="pill">Unofficial student project</span>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">For international students in France</span>
+      <h1>French paperwork, <span>explained in English.</span></h1>
+      <p class="lead">Ask about residence permits, housing aid, health insurance or work. Every answer is built only from official French pages and links to each one.</p>
+      <form class="ask" id="form">
+        <label for="question">What do you need help with?</label>
+        <textarea id="question" required minlength="3" maxlength="500"
+          placeholder="How do I renew my student residence permit?"></textarea>
+        <div class="row">
+          <span class="hint">Ctrl + Enter to ask · Don't enter personal details</span>
+          <button id="send"><span class="spinner" aria-hidden="true"></span><span id="sendText">Ask</span></button>
+        </div>
+      </form>
+      <div class="quick">
+        <span>Popular:</span>
+        <button class="chip" type="button" data-q="How do I renew my student residence permit?">Renew my permit</button>
+        <button class="chip" type="button" data-q="Can I get housing aid from CAF as a non-EU student?">CAF housing aid</button>
+        <button class="chip" type="button" data-q="How many hours can a non-EU student work in France?">Working hours</button>
+      </div>
+    </div>
+    <div class="facts" aria-label="About the data">
+      <div class="fact"><b>706</b><small>official pages about student life</small></div>
+      <div class="fact"><b>14,581</b><small>passages searched for each question</small></div>
+      <div class="fact"><b>~2 s</b><small>to answer, in English</small></div>
+      <div class="fact"><b>100%</b><small>of answers link to their source page</small></div>
+      <div class="fact wide"><span class="flag" aria-hidden="true"><i></i><i></i><i></i></span>
+        <small>Answers come from Service-Public.gouv.fr. This site is a student project and is not run by the French government.</small></div>
+    </div>
+  </div>
+</header>
+
+<section class="block" id="resultSection" hidden aria-live="polite">
+  <div class="wrap"><div id="result" class="result"></div></div>
+</section>
+
+<section class="block" id="topics">
+  <div class="wrap">
+    <div class="head">
+      <div><h2>Common topics</h2><p>Click a topic to ask its most common question.</p></div>
+    </div>
+    <div class="topics">
+      <button class="topic" type="button" data-q="How do I renew my student residence permit?">
+        <div class="icon" aria-hidden="true">🛂</div><h3>Residence permits</h3>
+        <p>First visa validation, renewals, documents and fees.</p><span class="try">Ask about renewals →</span></button>
+      <button class="topic" type="button" data-q="Can I get housing aid from CAF as a non-EU student?">
+        <div class="icon" aria-hidden="true">🏠</div><h3>Housing and CAF</h3>
+        <p>Housing aid, guarantors, deposits and notice periods.</p><span class="try">Ask about housing aid →</span></button>
+      <button class="topic" type="button" data-q="How do I get French health insurance as an international student?">
+        <div class="icon" aria-hidden="true">🩺</div><h3>Health insurance</h3>
+        <p>Social security registration and the carte Vitale.</p><span class="try">Ask about health cover →</span></button>
+      <button class="topic" type="button" data-q="How many hours can a non-EU student work in France?">
+        <div class="icon" aria-hidden="true">💼</div><h3>Work and internships</h3>
+        <p>Working hours, internship pay and changing status.</p><span class="try">Ask about working →</span></button>
+      <button class="topic" type="button" data-q="I'm having serious money problems this month. Can Crous help me?">
+        <div class="icon" aria-hidden="true">💶</div><h3>Money and aid</h3>
+        <p>Crous emergency aid, scholarships and other help.</p><span class="try">Ask about financial help →</span></button>
+      <button class="topic" type="button" data-q="My birth certificate was rejected for my social security number. What should I do?">
+        <div class="icon" aria-hidden="true">📄</div><h3>Documents</h3>
+        <p>Translations, legalisation and rejected certificates.</p><span class="try">Ask about documents →</span></button>
+    </div>
+  </div>
+</section>
+
+<section class="block how" id="how">
+  <div class="wrap">
+    <div class="head"><div><h2>How it works</h2><p>Built to refuse rather than guess.</p></div></div>
+    <div class="steps">
+      <div class="step"><h3>You ask in English</h3><p>Your question is turned into the words French administration uses.</p></div>
+      <div class="step"><h3>It searches official pages</h3><p>It finds the right page and the section for your situation, such as a renewal.</p></div>
+      <div class="step"><h3>It answers from those pages</h3><p>The answer uses only what the pages say, with a citation after each fact.</p></div>
+      <div class="step"><h3>It checks the citations</h3><p>If an answer cites nothing, or a page it wasn't given, you see "not found" instead.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="#top"><span class="flag" aria-hidden="true"><i></i><i></i><i></i></span>French Admin Assistant</a>
+      <p style="margin-top:12px">A student project that helps international students understand French administration in English.</p>
+    </div>
+    <div>
+      <h4>Data</h4>
+      <p>Service-Public.gouv.fr / DILA</p>
+      <p>Licence Ouverte 2.0</p>
+    </div>
+    <div>
+      <h4>Project</h4>
+      <p><a href="https://github.com/apira-j/french-admin-assistant" target="_blank" rel="noopener">Source code on GitHub</a></p>
+      <p><a href="https://www.service-public.gouv.fr" target="_blank" rel="noopener">service-public.gouv.fr</a></p>
+    </div>
+    <p class="legal">This site is not an official service and is not affiliated with the French government. Answers can be wrong or out of date, so always check the linked page before you act. This is not legal advice.</p>
+  </div>
+</footer>
+
 <script>
 const $ = id => document.getElementById(id);
-$("form").addEventListener("submit", async event => {
-  event.preventDefault();
+const NOT_FOUND = "I could not find this in the official pages I have.";
+
+function el(tag, props = {}, children = []) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+
+// Turn "[F2231]" into small links to the cited page. Text is never inserted as HTML.
+function withCitations(text, sources) {
+  const urls = Object.fromEntries(sources.map(s => [s.id, s.url]));
+  const parts = [];
+  let last = 0;
+  for (const match of text.matchAll(/\[([AF]\d+(?:\s*,\s*[AF]\d+)*)\]/g)) {
+    parts.push(text.slice(last, match.index));
+    for (const id of match[1].split(/\s*,\s*/)) {
+      parts.push(urls[id]
+        ? el("a", { className: "cite", href: urls[id], target: "_blank", rel: "noopener", textContent: id, title: "Open the official page" })
+        : el("span", { className: "cite", textContent: id }));
+    }
+    last = match.index + match[0].length;
+  }
+  parts.push(text.slice(last));
+  return parts;
+}
+
+// Simple formatting: numbered steps, bullet points and short headings.
+function formatAnswer(text, sources) {
+  const box = el("div", { id: "answer" });
+  let list = null;
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    if (!line) { list = null; continue; }
+    const numbered = line.match(/^\d+[.)]\s+(.*)/);
+    const bullet = line.match(/^[-•*]\s+(.*)/);
+    if (numbered || bullet) {
+      const type = numbered ? "ol" : "ul";
+      if (!list || list.tagName.toLowerCase() !== type) { list = el(type); box.append(list); }
+      list.append(el("li", {}, withCitations((numbered || bullet)[1], sources)));
+      continue;
+    }
+    list = null;
+    const isHeading = line.length < 70 && line.endsWith(":");
+    box.append(el(isHeading ? "h3" : "p", {}, withCitations(isHeading ? line.slice(0, -1) : line, sources)));
+  }
+  return box;
+}
+
+function questionHeader(question) {
+  return el("p", { className: "question" }, ["You asked", el("b", { textContent: question })]);
+}
+
+function show(main, side, question) {
+  const section = $("resultSection");
+  const children = [el("div", { className: "card" }, [questionHeader(question), ...main])];
+  if (side) children.push(el("aside", { className: "side" }, side));
+  $("result").className = side ? "result" : "result single";
+  $("result").replaceChildren(...children);
+  section.hidden = false;
+  section.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function showLoading(question) {
+  show([el("div", { className: "skeleton", "aria-label": "Searching the official pages" },
+    [el("span"), el("span"), el("span"), el("span")])], null, question);
+}
+
+function showReply(reply, question) {
+  const sources = reply.sources || [];
+  const meta = reply.french_query
+    ? el("p", { className: "meta", textContent: `Searched the official pages for “${reply.french_query}” · ${reply.seconds} s` })
+    : "";
+  if (!sources.length) {
+    show([
+      el("span", { className: "status none", textContent: "Not found in the official pages" }),
+      el("p", { textContent: reply.answer === NOT_FOUND ? "I couldn't find a reliable answer to this in the pages I have, so I won't guess." : reply.answer }),
+      el("p", { className: "note", textContent: "Try asking with other words, or search service-public.gouv.fr directly." }),
+      meta
+    ], null, question);
+    return;
+  }
+  const pages = el("div", { className: "card" }, [
+    el("h4", { textContent: "Official pages" }),
+    ...sources.map(s => el("a", { className: "source", href: s.url, target: "_blank", rel: "noopener" }, [
+      el("span", { className: "id", textContent: s.id }),
+      el("b", { textContent: s.title }),
+      el("small", { textContent: new URL(s.url).hostname })
+    ]))
+  ]);
+  const note = el("div", { className: "card note" }, [
+    el("p", { textContent: "Check the linked page before you act. Rules and fees can change." })
+  ]);
+  show([el("span", { className: "status ok", textContent: "✓ Answer from official pages" }), formatAnswer(reply.answer, sources), meta],
+       [pages, note], question);
+}
+
+function showError(message, question) {
+  show([el("span", { className: "status error", textContent: "Something went wrong" }), el("p", { textContent: message })], null, question);
+}
+
+async function ask() {
+  const question = $("question").value.trim();
+  if (question.length < 3) { $("question").focus(); return; }
   $("send").disabled = true;
-  $("send").textContent = "Searching…";
-  $("result").hidden = true;
-  let reply;
+  $("sendText").textContent = "Searching…";
+  showLoading(question);
   try {
     const response = await fetch("ask", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question: $("question").value.trim() })
+      body: JSON.stringify({ question })
     });
-    reply = await response.json();
+    const reply = await response.json().catch(() => ({}));
     if (!response.ok) {
-      const message = typeof reply.detail === "string" ? reply.detail : "Please write a longer question.";
-      reply = { answer: message, sources: [] };
+      showError(typeof reply.detail === "string" ? reply.detail : "Please write a longer question.", question);
+    } else {
+      showReply(reply, question);
     }
   } catch {
-    reply = { answer: "Could not reach the assistant. Please try again.", sources: [] };
+    showError("Could not reach the assistant. Check that the app is running, then try again.", question);
+  } finally {
+    $("send").disabled = false;
+    $("sendText").textContent = "Ask";
   }
-  $("answer").textContent = reply.answer;
-  $("sources").replaceChildren(...reply.sources.map(source => {
-    const item = document.createElement("li");
-    const link = document.createElement("a");
-    link.href = source.url;
-    link.target = "_blank";
-    link.rel = "noopener";
-    link.textContent = `${source.title} [${source.id}]`;
-    item.append(link);
-    return item;
-  }));
-  $("sourcesBox").hidden = !reply.sources.length;
-  $("details").textContent = reply.french_query ? `Searched for: ${reply.french_query} (${reply.seconds} s)` : "";
-  $("result").hidden = false;
-  $("send").disabled = false;
-  $("send").textContent = "Ask";
+}
+
+$("form").addEventListener("submit", event => { event.preventDefault(); ask(); });
+$("question").addEventListener("keydown", event => {
+  if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) { event.preventDefault(); ask(); }
 });
+for (const button of document.querySelectorAll("[data-q]")) {
+  button.addEventListener("click", () => { $("question").value = button.dataset.q; ask(); });
+}
 </script>
 </body>
 </html>
