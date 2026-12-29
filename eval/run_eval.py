@@ -2,6 +2,7 @@
 
 Run:  python -m eval.run_eval                                            (sample, no API key)
       python -m eval.run_eval --file eval/questions.jsonl --translate --all
+      python -m eval.run_eval --file eval/questions.jsonl --translate --modes bm25,embeddings,hybrid
 """
 
 import argparse
@@ -42,6 +43,7 @@ def main():
     parser.add_argument("--translate", action="store_true", help="translate the English question")
     parser.add_argument("--mode", choices=MODES, default="bm25")
     parser.add_argument("--all", action="store_true", help="compare every mode")
+    parser.add_argument("--modes", help="modes to compare, separated by commas, e.g. bm25,embeddings,hybrid")
     args = parser.parse_args()
 
     rows, chunks = read_rows(args.file), load_chunks()
@@ -57,7 +59,8 @@ def main():
         raise SystemExit("These questions have no french_query. Add --translate.")
 
     lines = ["| Search | Questions | hit@5 | MRR@5 | Seconds per search |", "|---|---|---|---|---|"]
-    for mode in MODES if args.all else [args.mode]:
+    modes = MODES if args.all else args.modes.split(",") if args.modes else [args.mode]
+    for mode in modes:
         searcher = create_searcher(mode, chunks)
         start = time.perf_counter()
         ranked = [unique_pages(searcher.search(q, 30)) for q in queries]
