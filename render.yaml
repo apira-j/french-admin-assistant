@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: french-admin-assistant
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: LLM_PROVIDER
+        value: groq
+      - key: SEARCH_MODE
+        value: bm25
+      - key: MAX_PER_DAY
+        value: "40"
+      - key: MAX_PER_MINUTE
+        value: "5"
+      - key: GROQ_API_KEY
+        sync: false

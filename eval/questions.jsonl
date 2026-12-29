@@ -28,3 +28,4 @@
 {"question": "I have nowhere to sleep tonight. Who can help me?", "expected": ["F2003"], "source": "written"}
 {"question": "Can students get the RSA?", "expected": ["F1971"], "source": "written"}
 {"question": "I'm a student with a part-time job. Can I get extra money from CAF on top of my salary?", "expected": ["F33375"], "source": "written"}
+{"question": "What documents do I need to get a French social security number as a non-EU student?", "expected": ["A1", "F675"], "source": "written"}

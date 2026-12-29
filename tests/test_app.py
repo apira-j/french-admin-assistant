@@ -316,3 +316,12 @@ def test_dates_are_ignored_in_search():
 def test_spaces_inside_citations_are_removed(searcher):
     reply = Assistant(searcher, fake_llm("Apply online [\u202fF90001 ].")).answer("Housing aid?")
     assert reply["answer"] == "Apply online [F90001]."
+
+
+def test_compressed_copy_is_saved_and_loaded(tmp_path):
+    from app.ingest import load_chunks, save_chunks
+
+    path = tmp_path / "chunks.jsonl"
+    save_chunks([{"chunk_id": "F1-0", "text": "é"}], path)
+    path.unlink()
+    assert load_chunks(path) == [{"chunk_id": "F1-0", "text": "é"}]

@@ -70,17 +70,12 @@ Paste both results into the README. Check at least 30 answers by hand in `eval/a
 
 Set `SEARCH_MODE` to `hybrid`, run `uvicorn app.api:app`, and open http://localhost:8000.
 
-## 7. Put it online
+## 7. Put it online with Render (free)
 
-Ollama runs on your computer, so an online demo needs Groq or the Mistral API. A free alternative is a short screen recording in the README.
+1. Run step 2 again. Besides `data/chunks.jsonl`, it writes `data/chunks.jsonl.gz`, a 1.6 MB copy that you commit:
+   `git add data/chunks.jsonl.gz render.yaml` then commit and push.
+2. Sign in at [render.com](https://render.com) with GitHub. Choose **New > Blueprint** and pick this repo. Render reads `render.yaml`.
+3. When it asks for `GROQ_API_KEY`, paste your key. It is stored as a secret, not in the code.
+4. Wait for the build (a few minutes). Your site is at `https://french-admin-assistant.onrender.com` or similar.
 
-If you switch to the Mistral API, build the vectors again first.
-
-Use any host that runs Docker. Build the image on the computer that has `data/chunks.jsonl` and `data/vectors.npz`, because GitHub does not store those files:
-
-```bash
-docker build -t admin-assistant .
-docker run -e LLM_PROVIDER=groq -e GROQ_API_KEY -e SEARCH_MODE=bm25 -p 8000:8000 admin-assistant
-```
-
-Store the key in the host's secret settings, and set a spending limit in your Mistral account. The app also stops at 10 questions a minute and 200 a day. Change this with `MAX_PER_MINUTE` and `MAX_PER_DAY`.
+The free plan sleeps after 15 minutes without visitors, and the next visit takes about a minute to wake it. Questions are limited to 40 a day (`MAX_PER_DAY`) so the demo stays inside Groq's free limit.

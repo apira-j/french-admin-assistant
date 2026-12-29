@@ -7,6 +7,7 @@ Run:  python -m app.ingest data/sample
 """
 
 import argparse
+import gzip
 import json
 import re
 import sys
@@ -175,12 +176,18 @@ def load_extra(folder=EXTRA_FOLDER):
 
 
 def save_chunks(chunks, path=CHUNKS_FILE):
-    with open(path, "w", encoding="utf-8") as file:
-        for chunk in chunks:
-            file.write(json.dumps(chunk, ensure_ascii=False) + "\n")
+    lines = "".join(json.dumps(chunk, ensure_ascii=False) + "\n" for chunk in chunks)
+    Path(path).write_text(lines, encoding="utf-8")
+    # A compressed copy, small enough to commit so the online demo has the data.
+    with gzip.open(Path(str(path) + ".gz"), "wt", encoding="utf-8") as file:
+        file.write(lines)
 
 
 def load_chunks(path=CHUNKS_FILE):
+    path = Path(path)
+    if not path.exists() and Path(str(path) + ".gz").exists():
+        with gzip.open(Path(str(path) + ".gz"), "rt", encoding="utf-8") as file:
+            return [json.loads(line) for line in file]
     with open(path, encoding="utf-8") as file:
         return [json.loads(line) for line in file]
 

@@ -7,6 +7,7 @@ import logging
 import os
 import time
 from collections import deque
+from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
 from threading import Lock
@@ -20,7 +21,17 @@ from app.llm import SetupError, start_usage
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("assistant")
-app = FastAPI(title="French Admin Assistant")
+
+
+@asynccontextmanager
+async def lifespan(app):
+    # Load the pages when the server starts, so the first visitor does not wait.
+    if os.getenv("PRELOAD") == "1":
+        get_assistant()
+    yield
+
+
+app = FastAPI(title="French Admin Assistant", lifespan=lifespan)
 PAGE = Path(__file__).parent / "static" / "index.html"
 
 
