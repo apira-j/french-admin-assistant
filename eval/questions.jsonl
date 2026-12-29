@@ -1,0 +1,30 @@
+{"question": "How do I open a savings account at a French bank?", "expected": ["F34394"], "source": "draft"}
+{"question": "I want to move my account to another bank. How long does it take?", "expected": ["F33881"], "source": "draft"}
+{"question": "If my bank account is seized, how much money am I still allowed to keep?", "expected": ["F1437"], "source": "draft"}
+{"question": "My visitor residence permit application was refused. What can I do?", "expected": ["F302"], "source": "draft"}
+{"question": "Do I have to declare money I earn from carpooling on my taxes?", "expected": ["F33879"], "source": "draft"}
+{"question": "What happens if I bring more cigarettes into France than allowed?", "expected": ["F804"], "source": "draft"}
+{"question": "How do I register for the driving theory test in France?", "expected": ["F33694"], "source": "draft"}
+{"question": "Do I need a stable job and income to apply for French citizenship?", "expected": ["F2213"], "source": "draft"}
+{"question": "What happens if I send my tax return late?", "expected": ["F34175"], "source": "draft"}
+{"question": "My driving licence was marked as delivered but I never got it. What should I do?", "expected": ["F1727"], "source": "draft"}
+{"question": "What is the difference between social housing and a private rental for a tenant?", "expected": ["F31290"], "source": "draft"}
+{"question": "What does Erasmus+ pay for if I do an internship in another EU country?", "expected": ["F382"], "source": "draft"}
+{"question": "Can I bring my cat to France from another country? What do I need?", "expected": ["F35788"], "source": "draft"}
+{"question": "How do I renew my student residence permit?", "expected": ["F2231"], "source": "written"}
+{"question": "I just arrived with a student visa. What do I need to do to validate it?", "expected": ["F2231"], "source": "written"}
+{"question": "Can I get housing aid from CAF as a non-EU student?", "expected": ["F1563"], "source": "written"}
+{"question": "I'm having serious money problems this month. Can Crous help me?", "expected": ["F34073"], "source": "written"}
+{"question": "Can a non-EU student work part-time in France, and for how many hours?", "expected": ["F2713"], "source": "written"}
+{"question": "How do I get French health insurance as an international student?", "expected": ["F675"], "source": "written"}
+{"question": "How do I get a carte Vitale?", "expected": ["F265"], "source": "written"}
+{"question": "My landlord wants a guarantor and I don't have one. Is there any help?", "expected": ["F33453"], "source": "written"}
+{"question": "How much notice do I need to give my landlord before moving out?", "expected": ["F1168", "F32360"], "source": "written"}
+{"question": "When will I get my deposit back after moving out?", "expected": ["F31269"], "source": "written"}
+{"question": "What is the minimum pay for an internship in France?", "expected": ["F32131"], "source": "written"}
+{"question": "Can I exchange my Sri Lankan driving licence for a French one?", "expected": ["F1460"], "source": "written"}
+{"question": "Where can I find a certified translator for my documents?", "expected": ["F12956"], "source": "written"}
+{"question": "Do my foreign documents need to be legalised to be used in France?", "expected": ["F1402"], "source": "written"}
+{"question": "I have nowhere to sleep tonight. Who can help me?", "expected": ["F2003"], "source": "written"}
+{"question": "Can students get the RSA?", "expected": ["F1971"], "source": "written"}
+{"question": "I'm a student with a part-time job. Can I get extra money from CAF on top of my salary?", "expected": ["F33375"], "source": "written"}

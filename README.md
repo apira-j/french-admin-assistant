@@ -36,8 +36,11 @@ The pages in `data/sample` are **made up** for testing. See [STEPS.md](STEPS.md)
 
 ## Search results
 
-_Paste the table from `python -m eval.run_eval --file eval/questions.jsonl --translate --all`_
+| Search | Questions | hit@5 | MRR@5 |
+|---|---|---|---|
+| BM25 + translation | 30 | 0.80 | 0.625 |
 
+30 questions: 13 AI-generated and checked by hand, 17 written by hand.
 ## Answer results
 
 _Paste the output of `python -m eval.run_answers`, and your hand-checked score._
